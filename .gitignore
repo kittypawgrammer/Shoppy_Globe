@@ -45,3 +45,7 @@ coverage
 
 # OS
 Thumbs.db
+
+# Docs
+docs/plan
+docs/spec
