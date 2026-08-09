@@ -1,6 +1,7 @@
 import { useSelector } from 'react-redux'
 import { useProducts } from '../hooks/useProducts'
 import ProductItem from '../components/ProductItem'
+import { ProductSkeleton } from '../components/Loading'
 import { Link } from 'react-router-dom'
 
 export default function ProductList() {
@@ -12,7 +13,16 @@ export default function ProductList() {
   )
 
   if (loading) {
-    return <div className="p-8 text-center">Loading products...</div>
+    return (
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <div className="h-8 bg-gray-200 rounded w-48 mb-6 animate-pulse"></div>
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+          {[1, 2, 3, 4, 5, 6, 7, 8].map((i) => (
+            <ProductSkeleton key={i} />
+          ))}
+        </div>
+      </div>
+    )
   }
 
   if (error) {

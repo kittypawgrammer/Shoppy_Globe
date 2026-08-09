@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, useCallback } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useSelector, useDispatch } from 'react-redux'
 import { clearCart } from '../store/slices/cartSlice'
@@ -30,7 +30,7 @@ export default function Checkout() {
   const shipping = subtotal > 0 ? 10 : 0
   const total = subtotal + shipping
 
-  const validateForm = () => {
+  const validateForm = useCallback(() => {
     const newErrors = {}
     if (!formData.firstName.trim()) newErrors.firstName = 'First name is required'
     if (!formData.lastName.trim()) newErrors.lastName = 'Last name is required'
@@ -47,17 +47,17 @@ export default function Checkout() {
 
     setErrors(newErrors)
     return Object.keys(newErrors).length === 0
-  }
+  }, [formData])
 
-  const handleChange = (e) => {
+  const handleChange = useCallback((e) => {
     const { name, value } = e.target
     setFormData((prev) => ({ ...prev, [name]: value }))
     if (errors[name]) {
       setErrors((prev) => ({ ...prev, [name]: '' }))
     }
-  }
+  }, [errors])
 
-  const handleSubmit = (e) => {
+  const handleSubmit = useCallback((e) => {
     e.preventDefault()
     if (validateForm()) {
       setSubmitted(true)
@@ -66,7 +66,7 @@ export default function Checkout() {
         navigate('/', { replace: true })
       }, 2000)
     }
-  }
+  }, [validateForm, dispatch, navigate])
 
   if (submitted) {
     return (
@@ -316,6 +316,8 @@ export default function Checkout() {
                       alt={item.title}
                       className="w-16 h-16 object-cover rounded"
                       loading="lazy"
+                      width="64"
+                      height="64"
                     />
                     <div className="flex-1 min-w-0">
                       <p className="font-medium text-gray-900 truncate">{item.title}</p>

@@ -1,6 +1,129 @@
 import { Link } from 'react-router-dom'
-import { useSelector } from 'react-redux'
-import CartItem from '../components/CartItem'
+import { useSelector, useDispatch } from 'react-redux'
+import { removeFromCart, updateQuantity } from '../store/slices/cartSlice'
+import { memo, useCallback } from 'react'
+
+const CartRow = memo(function CartRow({ item }) {
+  const dispatch = useDispatch()
+
+  const handleQuantityChange = useCallback((newQuantity) => {
+    if (newQuantity < 1) return
+    dispatch(updateQuantity({ id: item.id, quantity: newQuantity }))
+  }, [dispatch, item.id])
+
+  const handleRemove = useCallback(() => {
+    dispatch(removeFromCart(item.id))
+  }, [dispatch, item.id])
+
+  return (
+    <tr className="border-b border-gray-100">
+      <td className="py-4 px-4">
+        <div className="flex items-center gap-4">
+          <img
+            src={item.thumbnail || item.images?.[0] || ''}
+            alt={item.title}
+            className="w-16 h-16 object-cover rounded"
+            loading="lazy"
+            width="64"
+            height="64"
+          />
+          <div>
+            <h3 className="font-semibold text-gray-900">{item.title}</h3>
+            <p className="text-gray-600 text-sm">${item.price} each</p>
+          </div>
+        </div>
+      </td>
+      <td className="py-4 px-4 text-center">
+        <div className="flex items-center justify-center gap-2">
+          <button
+            onClick={() => handleQuantityChange(item.quantity - 1)}
+            className="w-8 h-8 border border-gray-300 rounded flex items-center justify-center hover:bg-gray-100 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+            disabled={item.quantity <= 1}
+            aria-label="Decrease quantity"
+          >
+            -
+          </button>
+          <span className="w-10 text-center">{item.quantity}</span>
+          <button
+            onClick={() => handleQuantityChange(item.quantity + 1)}
+            className="w-8 h-8 border border-gray-300 rounded flex items-center justify-center hover:bg-gray-100 transition-colors"
+            aria-label="Increase quantity"
+          >
+            +
+          </button>
+        </div>
+      </td>
+      <td className="py-4 px-4 text-center font-medium text-gray-900">
+        ${(item.price * item.quantity).toFixed(2)}
+      </td>
+      <td className="py-4 px-4 text-center">
+        <button
+          onClick={handleRemove}
+          className="text-red-600 hover:text-red-800 text-sm font-medium transition-colors"
+        >
+          Remove
+        </button>
+      </td>
+    </tr>
+  )
+})
+
+const CartItemMobile = memo(function CartItemMobile({ item }) {
+  const dispatch = useDispatch()
+
+  const handleQuantityChange = useCallback((newQuantity) => {
+    if (newQuantity < 1) return
+    dispatch(updateQuantity({ id: item.id, quantity: newQuantity }))
+  }, [dispatch, item.id])
+
+  const handleRemove = useCallback(() => {
+    dispatch(removeFromCart(item.id))
+  }, [dispatch, item.id])
+
+  return (
+    <div className="flex gap-4 p-4 bg-white rounded-lg shadow-sm border border-gray-100">
+      <img
+        src={item.thumbnail || item.images?.[0] || ''}
+        alt={item.title}
+        className="w-24 h-24 object-cover rounded flex-shrink-0"
+        loading="lazy"
+        width="96"
+        height="96"
+      />
+      <div className="flex-1 min-w-0">
+        <h3 className="font-semibold text-gray-900 truncate">{item.title}</h3>
+        <p className="text-gray-600 text-sm">${item.price} each</p>
+        <div className="flex items-center gap-2 mt-2">
+          <button
+            onClick={() => handleQuantityChange(item.quantity - 1)}
+            className="w-8 h-8 border border-gray-300 rounded flex items-center justify-center hover:bg-gray-100 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+            disabled={item.quantity <= 1}
+            aria-label="Decrease quantity"
+          >
+            -
+          </button>
+          <span className="w-10 text-center">{item.quantity}</span>
+          <button
+            onClick={() => handleQuantityChange(item.quantity + 1)}
+            className="w-8 h-8 border border-gray-300 rounded flex items-center justify-center hover:bg-gray-100 transition-colors"
+            aria-label="Increase quantity"
+          >
+            +
+          </button>
+        </div>
+        <div className="flex justify-between items-center mt-2">
+          <span className="font-bold text-lg">${(item.price * item.quantity).toFixed(2)}</span>
+          <button
+            onClick={handleRemove}
+            className="text-red-600 hover:text-red-800 text-sm font-medium transition-colors"
+          >
+            Remove
+          </button>
+        </div>
+      </div>
+    </div>
+  )
+})
 
 export default function Cart() {
   const items = useSelector((state) => state.cart.items)
@@ -49,10 +172,32 @@ export default function Cart() {
         <h1 className="text-3xl font-bold text-gray-900 mb-8">Shopping Cart</h1>
 
         <div className="lg:grid lg:grid-cols-3 lg:gap-8">
-          <div className="lg:col-span-2 space-y-4">
-            {items.map((item) => (
-              <CartItem key={item.id} item={item} />
-            ))}
+          <div className="lg:col-span-2">
+            <div className="md:hidden space-y-4">
+              {items.map((item) => (
+                <CartItemMobile key={item.id} item={item} />
+              ))}
+            </div>
+
+            <div className="hidden md:block bg-white rounded-lg shadow-md overflow-hidden">
+              <div className="overflow-x-auto">
+                <table className="w-full">
+                  <thead className="bg-gray-50 border-b border-gray-200">
+                    <tr>
+                      <th className="py-3 px-4 text-left text-sm font-semibold text-gray-700">Product</th>
+                      <th className="py-3 px-4 text-center text-sm font-semibold text-gray-700">Quantity</th>
+                      <th className="py-3 px-4 text-center text-sm font-semibold text-gray-700">Total</th>
+                      <th className="py-3 px-4 text-center text-sm font-semibold text-gray-700">Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {items.map((item) => (
+                      <CartRow key={item.id} item={item} />
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </div>
           </div>
 
           <div className="lg:col-span-1 mt-8 lg:mt-0">

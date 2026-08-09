@@ -1,17 +1,18 @@
 import { useDispatch } from 'react-redux'
 import { removeFromCart, updateQuantity } from '../store/slices/cartSlice'
+import { memo, useCallback } from 'react'
 
-export default function CartItem({ item }) {
+const CartItem = memo(function CartItem({ item }) {
   const dispatch = useDispatch()
 
-  const handleQuantityChange = (newQuantity) => {
+  const handleQuantityChange = useCallback((newQuantity) => {
     if (newQuantity < 1) return
     dispatch(updateQuantity({ id: item.id, quantity: newQuantity }))
-  }
+  }, [dispatch, item.id])
 
-  const handleRemove = () => {
+  const handleRemove = useCallback(() => {
     dispatch(removeFromCart(item.id))
-  }
+  }, [dispatch, item.id])
 
   return (
     <div className="flex gap-4 p-4 bg-white rounded-lg shadow-sm">
@@ -20,6 +21,8 @@ export default function CartItem({ item }) {
         alt={item.title}
         className="w-24 h-24 object-cover rounded"
         loading="lazy"
+        width="96"
+        height="96"
       />
       <div className="flex-1">
         <h3 className="font-semibold text-gray-900">{item.title}</h3>
@@ -27,15 +30,17 @@ export default function CartItem({ item }) {
         <div className="flex items-center gap-2 mt-2">
           <button
             onClick={() => handleQuantityChange(item.quantity - 1)}
-            className="w-8 h-8 border border-gray-300 rounded flex items-center justify-center hover:bg-gray-100"
+            className="w-8 h-8 border border-gray-300 rounded flex items-center justify-center hover:bg-gray-100 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
             disabled={item.quantity <= 1}
+            aria-label="Decrease quantity"
           >
             -
           </button>
           <span className="w-10 text-center">{item.quantity}</span>
           <button
             onClick={() => handleQuantityChange(item.quantity + 1)}
-            className="w-8 h-8 border border-gray-300 rounded flex items-center justify-center hover:bg-gray-100"
+            className="w-8 h-8 border border-gray-300 rounded flex items-center justify-center hover:bg-gray-100 transition-colors"
+            aria-label="Increase quantity"
           >
             +
           </button>
@@ -45,11 +50,13 @@ export default function CartItem({ item }) {
         <span className="font-bold text-lg">${(item.price * item.quantity).toFixed(2)}</span>
         <button
           onClick={handleRemove}
-          className="text-red-600 hover:text-red-800 text-sm font-medium"
+          className="text-red-600 hover:text-red-800 text-sm font-medium transition-colors"
         >
           Remove
         </button>
       </div>
     </div>
   )
-}
+})
+
+export default CartItem

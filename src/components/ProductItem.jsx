@@ -1,20 +1,24 @@
 import { useDispatch } from 'react-redux'
 import { addToCart } from '../store/slices/cartSlice'
+import { memo, useCallback } from 'react'
 
-export default function ProductItem({ product }) {
+const ProductItem = memo(function ProductItem({ product }) {
   const dispatch = useDispatch()
 
-  const handleAddToCart = () => {
+  const handleAddToCart = useCallback((e) => {
+    e.stopPropagation()
     dispatch(addToCart(product))
-  }
+  }, [dispatch, product])
 
   return (
-    <div className="bg-white rounded-lg shadow-md overflow-hidden hover:shadow-lg transition-shadow">
+    <div className="card card-hover">
       <img
         src={product.thumbnail || product.images?.[0] || ''}
         alt={product.title}
         className="w-full h-48 object-cover"
         loading="lazy"
+        width="300"
+        height="300"
       />
       <div className="p-4">
         <h3 className="text-lg font-semibold text-gray-900 mb-2 line-clamp-2">
@@ -29,7 +33,7 @@ export default function ProductItem({ product }) {
           </span>
           <button
             onClick={handleAddToCart}
-            className="px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 transition-colors text-sm font-medium"
+            className="btn-primary text-sm px-4 py-2"
           >
             Add to Cart
           </button>
@@ -37,4 +41,6 @@ export default function ProductItem({ product }) {
       </div>
     </div>
   )
-}
+})
+
+export default ProductItem
