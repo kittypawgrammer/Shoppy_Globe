@@ -1,12 +1,22 @@
-import { useState, useCallback } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useState, useCallback, useEffect, useRef } from 'react'
+import { Link, useNavigate } from 'react-router-dom'
 import { useSelector, useDispatch } from 'react-redux'
 import { clearCart } from '../store/slices/cartSlice'
+import { computeOrderTotals, formatPrice, TAX_RATE } from '../utils/helpers'
 
 export default function Checkout() {
   const navigate = useNavigate()
   const dispatch = useDispatch()
   const items = useSelector((state) => state.cart.items)
+  const redirectTimer = useRef(null)
+
+  useEffect(() => {
+    return () => {
+      if (redirectTimer.current) {
+        clearTimeout(redirectTimer.current)
+      }
+    }
+  }, [])
 
   const [formData, setFormData] = useState({
     firstName: '',
@@ -23,12 +33,7 @@ export default function Checkout() {
   const [errors, setErrors] = useState({})
   const [submitted, setSubmitted] = useState(false)
 
-  const subtotal = items.reduce(
-    (sum, item) => sum + item.price * item.quantity,
-    0
-  )
-  const shipping = subtotal > 0 ? 10 : 0
-  const total = subtotal + shipping
+  const { subtotal, tax, shipping, total } = computeOrderTotals(items)
 
   const validateForm = useCallback(() => {
     const newErrors = {}
@@ -62,7 +67,7 @@ export default function Checkout() {
     if (validateForm()) {
       setSubmitted(true)
       dispatch(clearCart())
-      setTimeout(() => {
+      redirectTimer.current = setTimeout(() => {
         navigate('/', { replace: true })
       }, 2000)
     }
@@ -102,12 +107,12 @@ export default function Checkout() {
         <div className="text-center p-8">
           <h1 className="text-2xl font-bold text-gray-900 mb-2">Cart is Empty</h1>
           <p className="text-gray-600 mb-6">Add some products before checkout.</p>
-          <a
-            href="/"
+          <Link
+            to="/"
             className="inline-block px-6 py-3 bg-purple-600 text-white rounded-lg hover:bg-purple-700 transition-colors"
           >
             Continue Shopping
-          </a>
+          </Link>
         </div>
       </div>
     )
@@ -335,15 +340,19 @@ export default function Checkout() {
               <div className="border-t pt-4 space-y-2">
                 <div className="flex justify-between text-gray-600">
                   <span>Subtotal ({items.length} items)</span>
-                  <span>${subtotal.toFixed(2)}</span>
+                  <span>{formatPrice(subtotal)}</span>
                 </div>
                 <div className="flex justify-between text-gray-600">
                   <span>Shipping</span>
-                  <span>{shipping === 0 ? 'Free' : `$${shipping.toFixed(2)}`}</span>
+                  <span>{shipping === 0 ? 'Free' : formatPrice(shipping)}</span>
+                </div>
+                <div className="flex justify-between text-gray-600">
+                  <span>Tax ({Math.round(TAX_RATE * 100)}%)</span>
+                  <span>{formatPrice(tax)}</span>
                 </div>
                 <div className="border-t pt-3 flex justify-between font-bold text-lg text-gray-900">
                   <span>Total</span>
-                  <span>${total.toFixed(2)}</span>
+                  <span>{formatPrice(total)}</span>
                 </div>
               </div>
             </div>

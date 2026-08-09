@@ -2,6 +2,8 @@
 
 A React-based e-commerce application built with Vite, Redux, and React Router.
 
+**GitHub Repository:** https://github.com/kittypawgrammer/Shoppy_Globe
+
 ## Project Overview
 
 ShoppyGlobe is a full-featured e-commerce application that demonstrates modern React development practices including state management with Redux, routing with React Router, data fetching with custom hooks, and performance optimization techniques.
@@ -13,18 +15,18 @@ ShoppyGlobe is a full-featured e-commerce application that demonstrates modern R
 - **Shopping Cart**: Add/remove items, adjust quantities (min 1)
 - **Search**: Filter products using Redux state
 - **Checkout**: Form with order summary and order placement
-- **Routing**: Client-side routing with React Router v6
+- **Routing**: Client-side routing with React Router
 - **Error Handling**: Graceful handling of failed API requests
 - **Lazy Loading**: Code splitting with React.lazy and Suspense
 - **Responsive Design**: Works on different screen sizes
 
 ## Tech Stack
 
-- **React 18** - UI library
+- **React 19** - UI library
 - **Vite** - Build tool and dev server
 - **Redux Toolkit** - State management
-- **React Router v6** - Routing
-- **CSS** - Styling
+- **React Router** - Routing
+- **TailwindCSS** - Styling
 
 ## Project Structure
 
@@ -125,7 +127,7 @@ Products are fetched from: `https://dummyjson.com/products`
 - Application runs without errors
 - Proper indentation and code comments
 - Minimum 25 relevant commits
-- GitHub repository link included in this README
+- GitHub repository link included in this README (see top)
 - Node modules excluded from submission
 
 ## License
