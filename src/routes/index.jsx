@@ -1,6 +1,8 @@
 import { createBrowserRouter } from 'react-router-dom'
 import { lazy } from 'react'
 
+// Route definitions using createBrowserRouter with React.lazy code splitting.
+// Each page is a separate chunk loaded on demand to keep the initial bundle small.
 // eslint-disable-next-line react-refresh/only-export-components
 const RootLayout = lazy(() => import('./RootLayout'))
 // eslint-disable-next-line react-refresh/only-export-components

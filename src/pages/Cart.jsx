@@ -142,6 +142,8 @@ const CartItemMobile = memo(function CartItemMobile({ item }) {
 
 CartItemMobile.propTypes = cartItemPropTypes
 
+// Cart page: lists cart items with quantity controls and shows an order
+// summary (subtotal, tax, shipping, total) with a checkout link.
 export default function Cart() {
   const items = useSelector(selectCartItems)
   const { subtotal, tax, shipping, total } = useSelector(selectCartTotals)

@@ -4,6 +4,8 @@ import { useSelector, useDispatch } from 'react-redux'
 import { clearCart, selectCartItems, selectCartTotals } from '../store/slices/cartSlice'
 import { formatPrice, TAX_RATE } from '../utils/helpers'
 
+// Checkout page: collects shipping details with validation, shows an order
+// summary, and on Place Order clears the cart and redirects to Home.
 export default function Checkout() {
   const navigate = useNavigate()
   const dispatch = useDispatch()
