@@ -4,6 +4,8 @@ import { useState, useCallback } from 'react'
 import { setSearchQuery, selectSearchQuery } from '../store/slices/searchSlice'
 import { selectCartCount } from '../store/slices/cartSlice'
 
+// App header with the ShoppyGlobe brand, search bar, cart icon with a
+// live item-count badge, and a responsive mobile menu.
 export default function Header() {
   const dispatch = useDispatch()
   const location = useLocation()

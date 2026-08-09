@@ -3,6 +3,8 @@ import { removeFromCart, updateQuantity } from '../store/slices/cartSlice'
 import { memo, useCallback } from 'react'
 import PropTypes from 'prop-types'
 
+// Memoized cart line item with quantity controls and remove button.
+// Quantity is never allowed to go below 1 (buttons are disabled at 1).
 const CartItem = memo(function CartItem({ item }) {
   const dispatch = useDispatch()
 

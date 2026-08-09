@@ -9,6 +9,8 @@ export default function ProductList() {
   const { products, loading, error } = useProducts()
   const searchQuery = useSelector(selectSearchQuery)
 
+  // Filter the fetched products by the Redux search query in real time,
+  // matching against the product title (case-insensitive).
   const filteredProducts = products.filter((product) =>
     product.title.toLowerCase().includes(searchQuery.toLowerCase())
   )
