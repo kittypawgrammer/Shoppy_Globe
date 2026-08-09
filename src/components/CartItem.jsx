@@ -1,6 +1,7 @@
 import { useDispatch } from 'react-redux'
 import { removeFromCart, updateQuantity } from '../store/slices/cartSlice'
 import { memo, useCallback } from 'react'
+import PropTypes from 'prop-types'
 
 const CartItem = memo(function CartItem({ item }) {
   const dispatch = useDispatch()
@@ -58,5 +59,16 @@ const CartItem = memo(function CartItem({ item }) {
     </div>
   )
 })
+
+CartItem.propTypes = {
+  item: PropTypes.shape({
+    id: PropTypes.number.isRequired,
+    title: PropTypes.string.isRequired,
+    price: PropTypes.number.isRequired,
+    quantity: PropTypes.number.isRequired,
+    thumbnail: PropTypes.string,
+    images: PropTypes.arrayOf(PropTypes.string),
+  }).isRequired,
+}
 
 export default CartItem

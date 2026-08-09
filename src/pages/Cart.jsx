@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom'
 import { useSelector, useDispatch } from 'react-redux'
 import { removeFromCart, updateQuantity } from '../store/slices/cartSlice'
 import { memo, useCallback } from 'react'
+import PropTypes from 'prop-types'
 import { computeOrderTotals, formatPrice, TAX_RATE } from '../utils/helpers'
 
 const CartRow = memo(function CartRow({ item }) {
@@ -69,6 +70,19 @@ const CartRow = memo(function CartRow({ item }) {
   )
 })
 
+const cartItemPropTypes = {
+  item: PropTypes.shape({
+    id: PropTypes.number.isRequired,
+    title: PropTypes.string.isRequired,
+    price: PropTypes.number.isRequired,
+    quantity: PropTypes.number.isRequired,
+    thumbnail: PropTypes.string,
+    images: PropTypes.arrayOf(PropTypes.string),
+  }).isRequired,
+}
+
+CartRow.propTypes = cartItemPropTypes
+
 const CartItemMobile = memo(function CartItemMobile({ item }) {
   const dispatch = useDispatch()
 
@@ -125,6 +139,8 @@ const CartItemMobile = memo(function CartItemMobile({ item }) {
     </div>
   )
 })
+
+CartItemMobile.propTypes = cartItemPropTypes
 
 export default function Cart() {
   const items = useSelector((state) => state.cart.items)
