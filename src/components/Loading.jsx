@@ -1,3 +1,4 @@
+// Full-page spinner shown as the Suspense fallback while lazy chunks load.
 export default function Loading() {
   return (
     <div className="min-h-[60vh] flex items-center justify-center">
@@ -8,6 +9,9 @@ export default function Loading() {
     </div>
   )
 }
+
+// Skeleton placeholders for each async page, shown while data loads.
+// They match the final layout to minimize layout shift.
 
 export function ProductSkeleton() {
   return (

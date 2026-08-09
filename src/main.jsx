@@ -6,6 +6,8 @@ import { store } from './store'
 import { router } from './routes/index.jsx'
 import './index.css'
 
+// App entry point: wraps the router in the Redux Provider so every route
+// can access the global cart and search state.
 createRoot(document.getElementById('root')).render(
   <StrictMode>
     <Provider store={store}>

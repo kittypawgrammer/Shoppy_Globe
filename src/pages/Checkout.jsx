@@ -1,13 +1,16 @@
 import { useState, useCallback, useEffect, useRef } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useSelector, useDispatch } from 'react-redux'
-import { clearCart } from '../store/slices/cartSlice'
-import { computeOrderTotals, formatPrice, TAX_RATE } from '../utils/helpers'
+import { clearCart, selectCartItems, selectCartTotals } from '../store/slices/cartSlice'
+import { formatPrice, TAX_RATE } from '../utils/helpers'
 
+// Checkout page: collects shipping details with validation, shows an order
+// summary, and on Place Order clears the cart and redirects to Home.
 export default function Checkout() {
   const navigate = useNavigate()
   const dispatch = useDispatch()
-  const items = useSelector((state) => state.cart.items)
+  const items = useSelector(selectCartItems)
+  const { subtotal, tax, shipping, total } = useSelector(selectCartTotals)
   const redirectTimer = useRef(null)
 
   useEffect(() => {
@@ -32,8 +35,6 @@ export default function Checkout() {
 
   const [errors, setErrors] = useState({})
   const [submitted, setSubmitted] = useState(false)
-
-  const { subtotal, tax, shipping, total } = computeOrderTotals(items)
 
   const validateForm = useCallback(() => {
     const newErrors = {}

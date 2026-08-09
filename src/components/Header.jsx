@@ -1,19 +1,20 @@
 import { Link, useLocation } from 'react-router-dom'
 import { useSelector, useDispatch } from 'react-redux'
 import { useState, useCallback } from 'react'
-import { setSearchQuery } from '../store/slices/searchSlice'
+import { setSearchQuery, selectSearchQuery } from '../store/slices/searchSlice'
+import { selectCartCount } from '../store/slices/cartSlice'
 
+// App header with the ShoppyGlobe brand, search bar, cart icon with a
+// live item-count badge, and a responsive mobile menu.
 export default function Header() {
   const dispatch = useDispatch()
   const location = useLocation()
-  const cartItems = useSelector((state) => state.cart.items)
-  const searchQuery = useSelector((state) => state.search.query)
+  const cartCount = useSelector(selectCartCount)
+  const searchQuery = useSelector(selectSearchQuery)
 
   const [isMenuOpen, setIsMenuOpen] = useState(false)
   const [mobileSearchOpen, setMobileSearchOpen] = useState(false)
   const [mobileSearchQuery, setMobileSearchQuery] = useState(searchQuery)
-
-  const cartCount = cartItems.reduce((sum, item) => sum + item.quantity, 0)
 
   const handleSearchChange = useCallback((e) => {
     const value = e.target.value

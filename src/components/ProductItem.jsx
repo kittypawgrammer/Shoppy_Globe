@@ -1,10 +1,15 @@
 import { useDispatch } from 'react-redux'
 import { addToCart } from '../store/slices/cartSlice'
 import { memo, useCallback } from 'react'
+import PropTypes from 'prop-types'
 
+// Memoized product card shown in the ProductList grid.
+// Wrapped in memo so cards only re-render when their product prop changes.
 const ProductItem = memo(function ProductItem({ product }) {
   const dispatch = useDispatch()
 
+  // stopPropagation prevents the wrapping <Link> from navigating when the
+  // "Add to Cart" button is clicked instead.
   const handleAddToCart = useCallback((e) => {
     e.stopPropagation()
     dispatch(addToCart(product))
@@ -42,5 +47,16 @@ const ProductItem = memo(function ProductItem({ product }) {
     </div>
   )
 })
+
+ProductItem.propTypes = {
+  product: PropTypes.shape({
+    id: PropTypes.number.isRequired,
+    title: PropTypes.string.isRequired,
+    description: PropTypes.string,
+    price: PropTypes.number.isRequired,
+    thumbnail: PropTypes.string,
+    images: PropTypes.arrayOf(PropTypes.string),
+  }).isRequired,
+}
 
 export default ProductItem

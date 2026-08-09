@@ -1,5 +1,7 @@
 import { Link, useLocation } from 'react-router-dom'
 
+// 404 page shown for unknown routes. Displays the offending URL and
+// possible causes, with navigation back home or to the previous page.
 export default function NotFound() {
   const location = useLocation()
 

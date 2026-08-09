@@ -5,11 +5,14 @@ import { addToCart } from '../store/slices/cartSlice'
 import { useCallback } from 'react'
 import { ProductDetailSkeleton } from '../components/Loading'
 
+// ProductDetail page: fetches a single product by the /product/:id route
+// param and shows its full details with an Add to Cart action.
 export default function ProductDetail() {
   const { id } = useParams()
   const { product, loading, error } = useProductDetail(id)
   const dispatch = useDispatch()
 
+  // Only dispatch when the product has loaded successfully.
   const handleAddToCart = useCallback(() => {
     if (product) {
       dispatch(addToCart(product))

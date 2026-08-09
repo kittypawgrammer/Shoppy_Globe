@@ -3,11 +3,14 @@ import { useProducts } from '../hooks/useProducts'
 import ProductItem from '../components/ProductItem'
 import { ProductSkeleton } from '../components/Loading'
 import { Link } from 'react-router-dom'
+import { selectSearchQuery } from '../store/slices/searchSlice'
 
 export default function ProductList() {
   const { products, loading, error } = useProducts()
-  const searchQuery = useSelector((state) => state.search.query)
+  const searchQuery = useSelector(selectSearchQuery)
 
+  // Filter the fetched products by the Redux search query in real time,
+  // matching against the product title (case-insensitive).
   const filteredProducts = products.filter((product) =>
     product.title.toLowerCase().includes(searchQuery.toLowerCase())
   )

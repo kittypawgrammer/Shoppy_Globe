@@ -1,8 +1,9 @@
 import { Link } from 'react-router-dom'
 import { useSelector, useDispatch } from 'react-redux'
-import { removeFromCart, updateQuantity } from '../store/slices/cartSlice'
+import { removeFromCart, updateQuantity, selectCartItems, selectCartTotals } from '../store/slices/cartSlice'
 import { memo, useCallback } from 'react'
-import { computeOrderTotals, formatPrice, TAX_RATE } from '../utils/helpers'
+import PropTypes from 'prop-types'
+import { formatPrice, TAX_RATE } from '../utils/helpers'
 
 const CartRow = memo(function CartRow({ item }) {
   const dispatch = useDispatch()
@@ -69,6 +70,19 @@ const CartRow = memo(function CartRow({ item }) {
   )
 })
 
+const cartItemPropTypes = {
+  item: PropTypes.shape({
+    id: PropTypes.number.isRequired,
+    title: PropTypes.string.isRequired,
+    price: PropTypes.number.isRequired,
+    quantity: PropTypes.number.isRequired,
+    thumbnail: PropTypes.string,
+    images: PropTypes.arrayOf(PropTypes.string),
+  }).isRequired,
+}
+
+CartRow.propTypes = cartItemPropTypes
+
 const CartItemMobile = memo(function CartItemMobile({ item }) {
   const dispatch = useDispatch()
 
@@ -126,9 +140,13 @@ const CartItemMobile = memo(function CartItemMobile({ item }) {
   )
 })
 
+CartItemMobile.propTypes = cartItemPropTypes
+
+// Cart page: lists cart items with quantity controls and shows an order
+// summary (subtotal, tax, shipping, total) with a checkout link.
 export default function Cart() {
-  const items = useSelector((state) => state.cart.items)
-  const { subtotal, tax, shipping, total } = computeOrderTotals(items)
+  const items = useSelector(selectCartItems)
+  const { subtotal, tax, shipping, total } = useSelector(selectCartTotals)
 
   if (items.length === 0) {
     return (
