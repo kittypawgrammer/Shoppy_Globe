@@ -2,22 +2,26 @@ import { useParams, Link } from 'react-router-dom'
 import { useProductDetail } from '../hooks/useProductDetail'
 import { useDispatch } from 'react-redux'
 import { addToCart } from '../store/slices/cartSlice'
+import { useCallback } from 'react'
+import { ProductDetailSkeleton } from '../components/Loading'
 
 export default function ProductDetail() {
   const { id } = useParams()
   const { product, loading, error } = useProductDetail(id)
   const dispatch = useDispatch()
 
-  const handleAddToCart = () => {
+  const handleAddToCart = useCallback(() => {
     if (product) {
       dispatch(addToCart(product))
     }
-  }
+  }, [dispatch, product])
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
-        <div className="p-8 text-center">Loading product...</div>
+      <div className="min-h-screen bg-gray-50">
+        <div className="container py-8">
+          <ProductDetailSkeleton />
+        </div>
       </div>
     )
   }
@@ -50,7 +54,7 @@ export default function ProductDetail() {
 
   return (
     <div className="min-h-screen bg-gray-50">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+      <div className="container py-8">
         <Link
           to="/"
           className="inline-block text-purple-600 hover:underline mb-6"
@@ -58,13 +62,16 @@ export default function ProductDetail() {
           ← Back to Products
         </Link>
 
-        <div className="bg-white rounded-lg shadow-md overflow-hidden">
+        <div className="card">
           <div className="md:flex">
-            <div className="md:w-1/2">
+            <div className="md:w-1/2 relative">
               <img
                 src={product.thumbnail || product.images?.[0] || ''}
                 alt={product.title}
                 className="w-full h-96 md:h-full object-cover"
+                loading="lazy"
+                width="600"
+                height="600"
               />
             </div>
             <div className="md:w-1/2 p-8">
@@ -73,7 +80,7 @@ export default function ProductDetail() {
               </h1>
               <p className="text-gray-600 mb-6">{product.description}</p>
 
-              <div className="flex items-center gap-4 mb-6">
+              <div className="flex items-center gap-4 mb-6 flex-wrap">
                 <span className="text-3xl font-bold text-purple-600">
                   ${product.price}
                 </span>
@@ -110,7 +117,7 @@ export default function ProductDetail() {
               <button
                 onClick={handleAddToCart}
                 disabled={product.stock <= 0}
-                className="w-full px-6 py-4 bg-purple-600 text-white rounded-lg hover:bg-purple-700 transition-colors text-lg font-medium disabled:bg-gray-400 disabled:cursor-not-allowed"
+                className={product.stock > 0 ? 'btn-primary w-full text-lg' : 'btn-disabled w-full text-lg'}
               >
                 {product.stock > 0 ? 'Add to Cart' : 'Out of Stock'}
               </button>

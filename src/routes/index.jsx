@@ -1,6 +1,8 @@
 import { createBrowserRouter } from 'react-router-dom'
-import { lazy, Suspense } from 'react'
+import { lazy } from 'react'
 
+// eslint-disable-next-line react-refresh/only-export-components
+const RootLayout = lazy(() => import('./RootLayout'))
 // eslint-disable-next-line react-refresh/only-export-components
 const Home = lazy(() => import('../pages/Home'))
 // eslint-disable-next-line react-refresh/only-export-components
@@ -12,48 +14,16 @@ const Checkout = lazy(() => import('../pages/Checkout'))
 // eslint-disable-next-line react-refresh/only-export-components
 const NotFound = lazy(() => import('../components/NotFound'))
 
-// eslint-disable-next-line react-refresh/only-export-components
-const LoadingFallback = () => <div className="p-8 text-center">Loading...</div>
-
 export const router = createBrowserRouter([
   {
     path: '/',
-    element: (
-      <Suspense fallback={<LoadingFallback />}>
-        <Home />
-      </Suspense>
-    ),
+    element: <RootLayout />,
+    children: [
+      { index: true, element: <Home /> },
+      { path: 'product/:id', element: <ProductDetail /> },
+      { path: 'cart', element: <Cart /> },
+      { path: 'checkout', element: <Checkout /> },
+    ],
   },
-  {
-    path: '/product/:id',
-    element: (
-      <Suspense fallback={<LoadingFallback />}>
-        <ProductDetail />
-      </Suspense>
-    ),
-  },
-  {
-    path: '/cart',
-    element: (
-      <Suspense fallback={<LoadingFallback />}>
-        <Cart />
-      </Suspense>
-    ),
-  },
-  {
-    path: '/checkout',
-    element: (
-      <Suspense fallback={<LoadingFallback />}>
-        <Checkout />
-      </Suspense>
-    ),
-  },
-  {
-    path: '*',
-    element: (
-      <Suspense fallback={<LoadingFallback />}>
-        <NotFound />
-      </Suspense>
-    ),
-  },
+  { path: '*', element: <NotFound /> },
 ])

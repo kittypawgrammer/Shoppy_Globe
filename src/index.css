@@ -1,5 +1,37 @@
 @import "tailwindcss";
 
+@utility container {
+  @apply max-w-7xl mx-auto px-4 sm:px-6 lg:px-8;
+}
+
+@utility btn-primary {
+  @apply px-6 py-3 bg-purple-600 text-white rounded-lg font-medium hover:bg-purple-700 transition-colors focus:ring-2 focus:ring-purple-500 focus:ring-offset-2;
+}
+
+@utility btn-secondary {
+  @apply px-6 py-3 bg-gray-100 text-gray-900 rounded-lg font-medium hover:bg-gray-200 transition-colors focus:ring-2 focus:ring-gray-500 focus:ring-offset-2;
+}
+
+@utility btn-disabled {
+  @apply px-6 py-3 bg-gray-400 text-gray-600 rounded-lg font-medium cursor-not-allowed;
+}
+
+@utility input-field {
+  @apply w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent transition-shadow;
+}
+
+@utility input-error {
+  @apply border-red-500 focus:ring-red-500;
+}
+
+@utility card {
+  @apply bg-white rounded-lg shadow-md overflow-hidden;
+}
+
+@utility card-hover {
+  @apply hover:shadow-lg transition-shadow duration-200;
+}
+
 * {
   margin: 0;
   padding: 0;
@@ -14,4 +46,51 @@ body {
 
 #root {
   min-height: 100vh;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  @apply bg-gray-100;
+}
+
+::-webkit-scrollbar-thumb {
+  @apply bg-gray-300 rounded-full hover:bg-gray-400;
+}
+
+::-webkit-scrollbar-corner {
+  @apply bg-gray-100;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+@keyframes slideDown {
+  from {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-slide-down {
+  animation: slideDown 0.2s ease-out;
 }
