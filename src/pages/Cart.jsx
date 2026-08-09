@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom'
 import { useSelector, useDispatch } from 'react-redux'
 import { removeFromCart, updateQuantity } from '../store/slices/cartSlice'
 import { memo, useCallback } from 'react'
+import { computeOrderTotals, formatPrice, TAX_RATE } from '../utils/helpers'
 
 const CartRow = memo(function CartRow({ item }) {
   const dispatch = useDispatch()
@@ -127,14 +128,7 @@ const CartItemMobile = memo(function CartItemMobile({ item }) {
 
 export default function Cart() {
   const items = useSelector((state) => state.cart.items)
-
-  const subtotal = items.reduce(
-    (sum, item) => sum + item.price * item.quantity,
-    0
-  )
-
-  const shipping = subtotal > 0 ? 10 : 0
-  const total = subtotal + shipping
+  const { subtotal, tax, shipping, total } = computeOrderTotals(items)
 
   if (items.length === 0) {
     return (
@@ -207,15 +201,19 @@ export default function Cart() {
               <div className="space-y-3 mb-6">
                 <div className="flex justify-between text-gray-600">
                   <span>Subtotal ({items.length} items)</span>
-                  <span>${subtotal.toFixed(2)}</span>
+                  <span>{formatPrice(subtotal)}</span>
                 </div>
                 <div className="flex justify-between text-gray-600">
                   <span>Shipping</span>
-                  <span>{shipping === 0 ? 'Free' : `$${shipping.toFixed(2)}`}</span>
+                  <span>{shipping === 0 ? 'Free' : formatPrice(shipping)}</span>
+                </div>
+                <div className="flex justify-between text-gray-600">
+                  <span>Tax ({Math.round(TAX_RATE * 100)}%)</span>
+                  <span>{formatPrice(tax)}</span>
                 </div>
                 <div className="border-t pt-3 flex justify-between font-bold text-lg text-gray-900">
                   <span>Total</span>
-                  <span>${total.toFixed(2)}</span>
+                  <span>{formatPrice(total)}</span>
                 </div>
               </div>
 
@@ -227,7 +225,7 @@ export default function Cart() {
               </Link>
 
               <p className="mt-4 text-center text-sm text-gray-500">
-                Shipping and taxes calculated at checkout.
+                Taxes and shipping calculated based on your order.
               </p>
             </div>
           </div>
