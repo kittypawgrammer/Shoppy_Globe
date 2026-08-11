@@ -1,7 +1,7 @@
 import { useParams, Link } from 'react-router-dom'
 import { useProductDetail } from '../hooks/useProductDetail'
-import { useDispatch } from 'react-redux'
-import { addToCart } from '../store/slices/cartSlice'
+import { useDispatch, useSelector } from 'react-redux'
+import { addToCart, selectCartQuantityById } from '../store/slices/cartSlice'
 import { useCallback } from 'react'
 import { ProductDetailSkeleton } from '../components/Loading'
 
@@ -11,6 +11,13 @@ export default function ProductDetail() {
   const { id } = useParams()
   const { product, loading, error } = useProductDetail(id)
   const dispatch = useDispatch()
+
+  // Quantity of this product already in the cart (0 if not added yet), used
+  // to show "In Cart" feedback on the button instead of silently incrementing.
+  // The route param is a string, so it is cast to a number to match cart ids.
+  const cartQuantity = useSelector((state) =>
+    selectCartQuantityById(state, Number(id))
+  )
 
   // Only dispatch when the product has loaded successfully.
   const handleAddToCart = useCallback(() => {
@@ -122,7 +129,11 @@ export default function ProductDetail() {
                 disabled={product.stock <= 0}
                 className={product.stock > 0 ? 'btn-primary w-full text-lg' : 'btn-disabled w-full text-lg'}
               >
-                {product.stock > 0 ? 'Add to Cart' : 'Out of Stock'}
+                {product.stock > 0
+                  ? cartQuantity > 0
+                    ? `In Cart (${cartQuantity})`
+                    : 'Add to Cart'
+                  : 'Out of Stock'}
               </button>
             </div>
           </div>
