@@ -1,5 +1,5 @@
-import { useDispatch } from 'react-redux'
-import { addToCart } from '../store/slices/cartSlice'
+import { useDispatch, useSelector } from 'react-redux'
+import { addToCart, selectCartQuantityById } from '../store/slices/cartSlice'
 import { memo, useCallback } from 'react'
 import PropTypes from 'prop-types'
 
@@ -7,6 +7,14 @@ import PropTypes from 'prop-types'
 // Wrapped in memo so cards only re-render when their product prop changes.
 const ProductItem = memo(function ProductItem({ product }) {
   const dispatch = useDispatch()
+
+  // Quantity of this product already in the cart (0 if not added yet), used
+  // to show "In Cart" feedback on the button instead of silently incrementing.
+  const cartQuantity = useSelector((state) =>
+    selectCartQuantityById(state, product.id)
+  )
+
+  const isOutOfStock = product.stock <= 0
 
   // stopPropagation prevents the wrapping <Link> from navigating when the
   // "Add to Cart" button is clicked instead.
@@ -38,9 +46,18 @@ const ProductItem = memo(function ProductItem({ product }) {
           </span>
           <button
             onClick={handleAddToCart}
-            className="btn-primary text-sm px-4 py-2"
+            disabled={isOutOfStock}
+            className={
+              isOutOfStock
+                ? 'btn-disabled text-sm px-4 py-2'
+                : 'btn-primary text-sm px-4 py-2'
+            }
           >
-            Add to Cart
+            {isOutOfStock
+              ? 'Out of Stock'
+              : cartQuantity > 0
+                ? `In Cart (${cartQuantity})`
+                : 'Add to Cart'}
           </button>
         </div>
       </div>
@@ -54,6 +71,7 @@ ProductItem.propTypes = {
     title: PropTypes.string.isRequired,
     description: PropTypes.string,
     price: PropTypes.number.isRequired,
+    stock: PropTypes.number.isRequired,
     thumbnail: PropTypes.string,
     images: PropTypes.arrayOf(PropTypes.string),
   }).isRequired,

@@ -48,7 +48,8 @@ const CartRow = memo(function CartRow({ item }) {
           <span className="w-10 text-center">{item.quantity}</span>
           <button
             onClick={() => handleQuantityChange(item.quantity + 1)}
-            className="w-8 h-8 border border-gray-300 rounded flex items-center justify-center hover:bg-gray-100 transition-colors"
+            className="w-8 h-8 border border-gray-300 rounded flex items-center justify-center hover:bg-gray-100 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+            disabled={item.quantity >= item.stock}
             aria-label="Increase quantity"
           >
             +
@@ -76,6 +77,7 @@ const cartItemPropTypes = {
     title: PropTypes.string.isRequired,
     price: PropTypes.number.isRequired,
     quantity: PropTypes.number.isRequired,
+    stock: PropTypes.number.isRequired,
     thumbnail: PropTypes.string,
     images: PropTypes.arrayOf(PropTypes.string),
   }).isRequired,
@@ -120,7 +122,8 @@ const CartItemMobile = memo(function CartItemMobile({ item }) {
           <span className="w-10 text-center">{item.quantity}</span>
           <button
             onClick={() => handleQuantityChange(item.quantity + 1)}
-            className="w-8 h-8 border border-gray-300 rounded flex items-center justify-center hover:bg-gray-100 transition-colors"
+            className="w-8 h-8 border border-gray-300 rounded flex items-center justify-center hover:bg-gray-100 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+            disabled={item.quantity >= item.stock}
             aria-label="Increase quantity"
           >
             +
